@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快捷方式</title>
+    <link rel="icon" href="../../imgs/网站图标4.png" type="image/png">
+    <style>
+        /* ==================== CSS 变量定义 ==================== */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            --accent-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --neon-blue: #00d9ff;
+            --neon-purple: #a855f7;
+            --neon-pink: #ec4899;
+            --dark-bg: #0a0e27;
+            --card-bg: rgba(15, 23, 42, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --shadow-neon: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+
+        [data-theme="light"] {
+            --dark-bg: #f1f5f9;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --shadow-neon: 0 0 20px rgba(100, 116, 139, 0.2);
+        }
+
+        /* ==================== 全局样式 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease;
+        }
+
+        /* ==================== 动态背景效果 ==================== */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary-gradient);
+            top: -250px;
+            left: -250px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary-gradient);
+            bottom: -200px;
+            right: -200px;
+            animation-delay: 5s;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-gradient);
+            top: 50%;
+            right: 10%;
+            animation-delay: 10s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+
+        /* ==================== 粒子效果 ==================== */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            animation: particleFloat 15s infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        /* ==================== 页面加载动画 ==================== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* ==================== 头部样式 ==================== */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+            animation: fadeIn 1s ease-out 0.2s both;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+
+        /* ==================== 搜索框 ==================== */
+        .search-box {
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 2rem;
+            position: relative;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.9rem 1.2rem 0.9rem 2.8rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="light"] .search-box input {
+            border-color: rgba(0, 0, 0, 0.08);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-box input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.15);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        /* ==================== 主题切换按钮 ==================== */
+        .theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow-neon);
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+        }
+
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.5s ease;
+        }
+
+        /* ==================== 导航卡片容器 ==================== */
+        .nav-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: clamp(2rem, 4vw, 3rem);
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        /* ==================== 图标网格布局 ==================== */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: clamp(1.5rem, 3vw, 2.5rem);
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: transform 0.3s ease;
+            position: relative;
+            border-radius: 16px;
+            padding: 0.5rem 0;
+        }
+
+        .icon-item.hidden {
+            display: none;
+        }
+
+        .icon-wrapper {
+            width: clamp(64px, 14vw, 84px);
+            height: clamp(64px, 14vw, 84px);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .icon-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .icon-item:hover .icon-wrapper {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.3),
+                        0 0 0 1px var(--neon-blue);
+        }
+
+        .icon-item:hover .icon-wrapper::before {
+            opacity: 0.1;
+        }
+
+        .icon-wrapper svg {
+            width: 55%;
+            height: 55%;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .icon-item:hover .icon-wrapper svg {
+            transform: scale(1.1);
+        }
+
+        /* ==================== 涟漪效果 ==================== */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        .icon-name {
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            font-weight: 500;
+            text-align: center;
+            transition: color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .icon-item:hover .icon-name {
+            color: var(--neon-blue);
+        }
+
+        /* ==================== 底部时钟 ==================== */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            animation: fadeIn 1s ease-out 0.8s both;
+        }
+
+        .clock {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: 600;
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.05em;
+        }
+
+        .date {
+            color: var(--text-secondary);
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            margin-top: 0.5rem;
+        }
+
+        /* ==================== 空状态 ==================== */
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 2rem;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .empty-state.show {
+            display: block;
+        }
+
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 768px) {
+            .icon-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1.2rem;
+            }
+
+            .theme-toggle {
+                top: 1rem;
+                right: 1rem;
+                width: 45px;
+                height: 45px;
+            }
+
+            .nav-card {
+                padding: 1.5rem;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .icon-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+            }
+
+            header {
+                margin-bottom: 1.5rem;
+            }
+        }
+
+        /* ==================== 无障碍支持 ==================== */
+        .icon-item:focus-visible {
+            outline: 2px solid var(--neon-blue);
+            outline-offset: 4px;
+            border-radius: 12px;
+        }
+
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--neon-blue);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 动态背景 -->
+    <div class="animated-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- 粒子效果容器 -->
+    <div class="particles" id="particles"></div>
+
+    <!-- 主题切换按钮 -->
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换深色/浅色模式">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+    </button>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 头部 -->
+        <header>
+            <h1 class="title">快捷方式</h1>
+            <p class="subtitle">点击对应图标打开快捷方式</p>
+        </header>
+
+        <!-- 搜索框 -->
+        <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="搜索快捷方式..." autocomplete="off">
+        </div>
+
+        <!-- 导航卡片 -->
+        <div class="nav-card">
+            <div class="icon-grid" id="iconGrid">
+                <!-- 抖音 -->
+                <a href="https://parsemaster2026.github.io/goschool/" target="_blank" rel="noopener noreferrer" class="icon-item" aria-label="前往抖音" data-name="抖音">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#010101" d="M936 336h-144c-8 0-16-4-20-12l-48-84c-8-16-28-24-44-16-16 8-24 28-16 44l36 64H632V192c0-70-58-128-128-128H304c-70 0-128 58-128 128v448c0 70 58 128 128 128h200c70 0 128-58 128-128V480h108l116 200c8 16 28 24 44 16 16-8 24-28 16-44L872 416h64c18 0 32-14 32-32s-14-32-32-32z"/>
+                            <path fill="#00F2EA" d="M512 480V192c0-70-58-128-128-128H304c-70 0-128 58-128 128v288h336z"/>
+                            <path fill="#FE2C55" d="M304 832h200c70 0 128-58 128-128V480H176v224c0 70 58 128 128 128z"/>
+                        </svg>
+                    </div>
+                    <span class="icon-name">抖音</span>
+                </a>
+
+                <!-- 哔哩哔哩 -->
+                <a href="https://www.bilibili.com" target="_blank" rel="noopener noreferrer" class="icon-item" aria-label="前往哔哩哔哩" data-name="哔哩哔哩 B站 bilibili">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#00A1D6" d="M777.5 131.7a53.3 53.3 0 0 1 0 75.4l-48.8 48.8h49.9a160 160 0 0 1 160 160v320a160 160 0 0 1-160 160h-533.3a160 160 0 0 1-160-160v-320a160 160 0 0 1 160-160h49.7l-48.7-48.7a53.3 53.3 0 1 1 75.4-75.4l113.4 113.4h153.7l113.4-113.4a53.3 53.3 0 0 1 75.4 0zM305.9 539a37.3 37.3 0 1 0 0 74.7h101.3a37.3 37.3 0 1 0 0-74.7H305.9zm309.3 0a37.3 37.3 0 1 0 0 74.7h101.3a37.3 37.3 0 1 0 0-74.7H615.2zM352 448a53.3 53.3 0 1 0 0 106.7 53.3 53.3 0 0 0 0-106.7zm320 0a53.3 53.3 0 1 0 0 106.7 53.3 53.3 0 0 0 0-106.7z"/>
+                        </svg>
+                    </div>
+                    <span class="icon-name">哔哩哔哩</span>
+                </a>
+
+                <!-- 知乎 -->
+                <a href="https://www.zhihu.com" target="_blank" rel="noopener noreferrer" class="icon-item" aria-label="前往知乎" data-name="知乎 zhihu">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#0084FF" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-68 640h-80V384h80v320zm200 0h-80V384h80v320zm-160-400h160v80H524v-80z"/>
+                        </svg>
+                    </div>
+                    <span class="icon-name">知乎</span>
+                </a>
+
+                <!-- GitHub -->
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="icon-item" aria-label="前往 GitHub" data-name="GitHub github">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="currentColor" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02a9.63 9.63 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+                        </svg>
+                    </div>
+                    <span class="icon-name">GitHub</span>
+                </a>
+
+                <!-- 百度 -->
+                <a href="https://www.baidu.com" target="_blank" rel="noopener noreferrer" class="icon-item" aria-label="前往百度" data-name="百度 baidu">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#2932E1" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-40 640c-88 0-160-72-160-160s72-160 160-160 160 72 160 160-72 160-160 160zm280-320c-53 0-96-43-96-96s43-96 96-96 96 43 96 96-43 96-96 96zm-560 0c-53 0-96-43-96-96s43-96 96-96 96 43 96 96-43 96-96 96z"/>
+                        </svg>
+                    </div>
+                    <span class="icon-name">百度</span>
+                </a>
+
+                <!-- YouTube -->
+                <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="icon-item" aria-label="前往 YouTube" data-name="YouTube 油管 youtube">
+                    <div class="icon-wrapper">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#FF0000" d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.81zM9.55 15.5V8.5l6.27 3.5-6.27 3.5z"/>
+                        </svg>
+                    </div>
+                    <span class="icon-name">YouTube</span>
+                </a>
+            </div>
+            <div class="empty-state" id="emptyState">未找到匹配的快捷方式</div>
+        </div>
+    </div>
+
+    <!-- 底部时钟 -->
+    <footer>
+        <div class="clock" id="clock"></div>
+        <div class="date" id="date"></div>
+    </footer>
+
+    <script>
+        // ==================== 时钟功能 ====================
+        function updateClock() {
+            const now = new Date();
+
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            document.getElementById('date').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ==================== 主题切换功能 ====================
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        html.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            if (theme === 'dark') {
+                // 太阳图标（切换到浅色）
+                themeIcon.innerHTML = `
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                `;
+            } else {
+                // 月亮图标（切换到深色）
+                themeIcon.innerHTML = `
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                `;
+            }
+        }
+
+        // ==================== 粒子效果 ====================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = window.innerWidth < 768 ? 15 : 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+
+                const colors = ['var(--neon-blue)', 'var(--neon-purple)', 'var(--neon-pink)'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+                container.appendChild(particle);
+            }
+        }
+
+        createParticles();
+
+        // ==================== 涟漪效果 ====================
+        document.querySelectorAll('.icon-wrapper').forEach(wrapper => {
+            wrapper.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple';
+
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+
+                this.appendChild(ripple);
+
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // ==================== 搜索功能 ====================
+        const searchInput = document.getElementById('searchInput');
+        const iconItems = document.querySelectorAll('.icon-item');
+        const emptyState = document.getElementById('emptyState');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            iconItems.forEach(item => {
+                const name = item.getAttribute('data-name').toLowerCase();
+                if (name.includes(query)) {
+                    item.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+
+            emptyState.classList.toggle('show', visibleCount === 0);
+        });
+
+        //  ================ 3s 页面跳转网址更换=================
+        const douyin = document.querySelector('[data-name="抖音"]');
+        
+
+
+    </script>
+</body>
+</html>
